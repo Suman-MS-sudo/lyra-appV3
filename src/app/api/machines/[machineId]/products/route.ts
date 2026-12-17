@@ -79,7 +79,8 @@ export async function GET(
           id,
           name,
           description,
-          image_url
+          image_url,
+          price
         )
       `)
       .eq('machine_id', machine.id)
@@ -96,10 +97,18 @@ export async function GET(
       PUBLIC_MACHINE_FIELDS.filter((k) => k in machine).map((k) => [k, machine[k]])
     );
 
+    // machine_products.price is null when the machine has no price override:
+    // fall back to the product's own price (same rule as the payment routes),
+    // otherwise the QR page shows Rs 0 and the Pay button stays disabled.
+    const products = (machineProducts || []).map((mp: any) => {
+      const product = Array.isArray(mp.products) ? mp.products[0] : mp.products;
+      return { ...mp, price: mp.price ?? product?.price ?? null };
+    });
+
     return NextResponse.json({
       success: true,
       machine: publicMachine,
-      products: machineProducts || [],
+      products,
     });
   } catch (error: any) {
     console.error('Error in machine products API:', error);

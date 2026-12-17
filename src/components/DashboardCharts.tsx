@@ -65,8 +65,8 @@ export function PaymentDonutChart({
         </Pie>
         <Tooltip
           contentStyle={TOOLTIP_STYLE}
-          formatter={(val: number, name: string, props: any) => [
-            `₹${val.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+          formatter={(val, _name, props: any) => [
+            `₹${Number(val ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
             `${props.payload.count} transactions`,
           ]}
         />
@@ -106,7 +106,7 @@ export function MachineRevenueBar({
           axisLine={false}
           tickLine={false}
         />
-        <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => formatRupee(v)} />
+        <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v) => formatRupee(Number(v ?? 0))} />
         <Bar dataKey="revenue" name="Revenue" radius={[6, 6, 0, 0]}>
           {data.map((_, i) => (
             <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
@@ -158,7 +158,7 @@ export function RevenueAreaChart({
           axisLine={false}
           tickLine={false}
         />
-        <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => formatRupee(v)} />
+        <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v) => formatRupee(Number(v ?? 0))} />
         <Legend
           wrapperStyle={{ fontSize: 11, color: AXIS_COLOR }}
           iconType="circle"

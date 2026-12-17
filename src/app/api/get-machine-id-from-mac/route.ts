@@ -62,10 +62,15 @@ export async function GET(request: NextRequest) {
       machine_id: machine.id, // Return UUID, not machine_id string
       machine_name: machine.name,
       device_secret: machine.device_secret, // Used to authenticate OTA status-report calls
-      // Display firmware (V2+) draws its QR as https://lyra-app.co.in/?value=<machine_code>
-      // and polls /api/payment_success with mac_id exactly as stored. Older firmware ignores both.
+      // Used by display firmware (IOT_single_NEW_display) to draw the payment
+      // QR on-device and to poll /api/payment_success with the MAC exactly as
+      // stored (that route matches mac_id with ilike, not a normalized form).
+      // Older firmware ignores these extra fields.
       machine_code: machine.machine_id,
       mac_id: machine.mac_id,
+      qr_url: machine.machine_id
+        ? `https://lyra-app.co.in/?value=${encodeURIComponent(machine.machine_id)}`
+        : null,
     });
   } catch (error) {
     console.error('❌ Error fetching machine info:', error);
