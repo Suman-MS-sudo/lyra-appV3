@@ -34,7 +34,8 @@ export async function GET(request: NextRequest) {
         product:products (
           id,
           name,
-          description
+          description,
+          price
         )
       `)
       .eq('machine_id', machine_id)
@@ -57,7 +58,8 @@ export async function GET(request: NextRequest) {
         name: product.name,
         description: product.description || '',
         stock: mp.stock,
-        price: parseFloat(mp.price || '0'),
+        // null = no machine override -> the product's own price (same rule as the payment routes)
+        price: parseFloat(String(mp.price ?? product.price ?? 0)) || 0,
       };
     });
 
